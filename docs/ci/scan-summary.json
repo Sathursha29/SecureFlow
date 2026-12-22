@@ -1,0 +1,31 @@
+{
+  "source": "secureflow-trivy.zip / trivy.json",
+  "report_sha256": "70acfa63eb033c422e50e4a8f1865754bc50173f318a13f5da5279ceaa039009",
+  "created_utc": "2026-12-22T15:57:15.130982857Z",
+  "scanner": {
+    "Version": "0.77.0"
+  },
+  "image_id": "sha256:d55f07edbd6578afc0f16157a8b8722c0a6b13edb853ac3fc6364da3ae10f36b",
+  "tags": [
+    "secureflow-web:v2.1-patched"
+  ],
+  "os": {
+    "Family": "alpine",
+    "Name": "3.24.4"
+  },
+  "target": "/scans/patched.tar (alpine 3.24.4)",
+  "package_count": 72,
+  "selected_packages": {
+    "busybox": "1.37.0-r35",
+    "busybox-binsh": "1.37.0-r35",
+    "ssl_client": "1.37.0-r35"
+  },
+  "workflow_filter": [
+    "HIGH",
+    "CRITICAL"
+  ],
+  "reported_findings": {
+    "HIGH": 0,
+    "CRITICAL": 0
+  }
+}
