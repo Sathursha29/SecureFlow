@@ -1,0 +1,15 @@
+FROM nginx:alpine
+
+LABEL maintainer="Sathursha Ravichandran"
+
+COPY nginx.conf /etc/nginx/nginx.conf
+
+COPY index.html /usr/share/nginx/html/index.html
+
+USER nginx
+
+EXPOSE 8080
+
+ENTRYPOINT ["nginx"]
+
+CMD ["-g", "daemon off;"]

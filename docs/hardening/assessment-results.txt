@@ -1,0 +1,12 @@
+Checking current (6fbb1780a24f)
+Checking hardened (8bcd2b78be82)
+Check                  Current         Hardened           Target Result
+Health                 healthy          healthy          healthy PASS
+ReadOnlyRoot             False             True             True PASS
+Privileged               False            False            False PASS
+MemoryBytes                  0        134217728        134217728 PASS
+NanoCPUs                     0        500000000        500000000 PASS
+PIDLimit                 unset              100              100 PASS
+MasterUID                    0              101              101 PASS
+CapEff        00000000a80425fb 0000000000000000 0000000000000000 PASS
+NoNewPrivs                   0                1                1 PASS
