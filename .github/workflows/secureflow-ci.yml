@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   verify:
+    outputs:
+      archive_sha: ${{ steps.digest.outputs.archive_sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -87,3 +89,58 @@ jobs:
       - name: Remove the test deployment
         if: always()
         run: docker compose down
+
+      - name: Record the verified archive checksum
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: digest
+        run: |
+          sum=$(sha256sum "$RUNNER_TEMP/scan/patched.tar")
+          echo "archive_sha=${sum%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer the verified image to the publishing job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-image-${{ github.run_id }}
+          path: ${{ runner.temp }}/scan/patched.tar
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-image-${{ github.run_id }}
+          path: ${{ runner.temp }}/release
+
+      - name: Verify and tag the tested image
+        env:
+          EXPECTED: ${{ needs.verify.outputs.archive_sha }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  patched.tar\n' "$EXPECTED" | sha256sum --check -
+          docker load --input patched.tar
+          ref="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/secureflow-web:sha-$GITHUB_SHA"
+          docker tag secureflow-web:v2.1-patched "$ref"
+          echo "PUBLISH_REF=$ref" >> "$GITHUB_ENV"
+
+      - name: Publish to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$PUBLISH_REF"
+          echo "Published `$PUBLISH_REF`" >> "$GITHUB_STEP_SUMMARY"
