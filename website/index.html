@@ -2,34 +2,72 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SecureFlow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureFlow - Version 2.1</title>
+
     <style>
         body {
-            background: #0f172a;
+            background: #064e3b;
             color: white;
-            font-family: Arial;
-            text-align: center;
-            padding-top: 100px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
         }
-        h1 {
-            color: #38bdf8;
-        }
+
         .card {
-            background: #1e293b;
-            padding: 35px;
-            margin: auto;
-            width: 60%;
-            border-radius: 15px;
+            background: #0f172a;
+            padding: 40px;
+            width: min(600px, 75%);
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #34d399;
+            box-shadow: 0 10px 30px #0004;
+        }
+
+        h1 {
+            color: #34d399;
+            font-size: 36px;
+        }
+
+        h2 {
+            font-size: 22px;
+        }
+
+        p {
+            color: #cbd5e1;
+        }
+
+        .version {
+            color: #34d399;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .status {
+            background: #065f46;
+            padding: 14px;
+            border-radius: 8px;
+            color: #a7f3d0;
         }
     </style>
 </head>
+
 <body>
     <div class="card">
         <h1>SecureFlow</h1>
         <h2>DevSecOps Deployment Lab</h2>
-        <p>Successfully deployed using Docker and Nginx.</p>
+
+        <p>Containerized with Docker and Nginx</p>
         <p>Developed by Sathursha Ravichandran</p>
-        <p>Version 1.0</p>
+
+        <p class="version">Version 2.1</p>
+
+        <div class="status">
+            Bug Fix Release
+        </div>
     </div>
 </body>
 </html>
