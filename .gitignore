@@ -12,3 +12,7 @@ __pycache__/
 *.log
 .vscode/
 .idea/
+
+# Backup and editor files
+*.bak
+*~
