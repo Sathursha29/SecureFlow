@@ -1,0 +1,21 @@
+Deploying ghcr.io/sathursha29/secureflow-web@sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63
+ghcr.io/sathursha29/secureflow-web@sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63: Pulling from sathursha29/secureflow-web
+Digest: sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63
+Status: Image is up to date for ghcr.io/sathursha29/secureflow-web@sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63
+ghcr.io/sathursha29/secureflow-web@sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63
+ Container secureflow-preview-web-1  Running
+ Container secureflow-preview-web-1  Waiting
+ Container secureflow-preview-web-1  Healthy
+PASS: Preview image ID sha256:83fe585ef3e449ace31d940cf878f5041bad4eb7b2ebff352401d6a9426cbf63
+================================
+SecureFlow Smoke Test
+================================
+Testing http://127.0.0.1:8089
+PASS: HTTP status 200
+PASS: Application found
+PASS: Correct version deployed
+PASS: Single application heading
+================================
+ALL SMOKE TESTS PASSED
+================================
+PASS: Preview ready at http://127.0.0.1:8089/
