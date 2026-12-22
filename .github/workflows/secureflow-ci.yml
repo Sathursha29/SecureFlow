@@ -1,0 +1,89 @@
+name: SecureFlow CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE: secureflow-web:v2.1-patched
+      COMPOSE_FILE: compose.patched.yaml
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose and build the patched image
+        run: |
+          docker compose config -q
+          docker build --pull -f website/Dockerfile.patched -t "$IMAGE" website
+          mkdir -p "$RUNNER_TEMP/scan"
+          docker save -o "$RUNNER_TEMP/scan/patched.tar" "$IMAGE"
+
+      - name: Scan the fresh image for HIGH and CRITICAL findings
+        id: scan
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/scan:/scans:ro" aquasec/trivy:0.77.0 image \
+            --input /scans/patched.tar --scanners vuln --severity HIGH,CRITICAL \
+            --format json --exit-code 10 > "$RUNNER_TEMP/trivy.json"
+
+      - name: Save the scan report even if the scan fails
+        if: always() && (steps.scan.outcome == 'success' || steps.scan.outcome == 'failure')
+        uses: actions/upload-artifact@v7
+        with:
+          name: secureflow-trivy
+          path: ${{ runner.temp }}/trivy.json
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Check Nginx and wait for container health
+        run: |
+          docker run --rm "$IMAGE" -t
+          docker compose up -d --no-build --pull never --wait --wait-timeout 60 hardened
+
+      - name: Test the page and check nine runtime settings
+        run: |
+          bash scripts/smoke-test.sh 8087
+          cid=$(docker compose ps -q hardened)
+          test "$(docker inspect -f '{{.Image}}' "$cid")" = "$(docker image inspect -f '{{.Id}}' "$IMAGE")"
+          docker inspect "$cid" > "$RUNNER_TEMP/container.json"
+          docker exec "$cid" cat /proc/1/status > "$RUNNER_TEMP/pid1.txt"
+          python3 - <<'PY'
+          import os, json
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          obj = json.loads((root / "container.json").read_text())[0]
+          host = obj["HostConfig"]
+          status = dict(s.split(":", 1) for s in (root / "pid1.txt").read_text().splitlines() if ":" in s)
+          checks = {
+              "Healthy": obj["State"]["Health"]["Status"] == "healthy",
+              "Read-only root": host["ReadonlyRootfs"] is True,
+              "Unprivileged": host["Privileged"] is False,
+              "128 MiB memory": host["Memory"] == 134217728,
+              "Half a CPU": host["NanoCpus"] == 500000000,
+              "100 PID limit": host["PidsLimit"] == 100,
+              "Non-root master": int(status["Uid"].split()[1]) > 0,
+              "No effective capabilities": int(status["CapEff"], 16) == 0,
+              "No new privileges": int(status["NoNewPrivs"]) == 1,
+          }
+          for name, ok in checks.items():
+              print("PASS" if ok else "FAIL", name)
+          if not all(checks.values()):
+              raise SystemExit(1)
+          PY
+
+      - name: Remove the test deployment
+        if: always()
+        run: docker compose down
