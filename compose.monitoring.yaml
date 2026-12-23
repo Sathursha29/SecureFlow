@@ -1,0 +1,51 @@
+name: secureflow-monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - data:/prometheus
+    mem_limit: 384m
+    cpus: 0.40
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777,noexec,nosuid,nodev"]
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    command: ["--config.file=/etc/blackbox_exporter/config.yml"]
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks: [default, application]
+    mem_limit: 96m
+    cpus: 0.15
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+  resources:
+    image: python:3.12-alpine
+    command: ["python", "-IB", "/app/resources.py"]
+    user: "65534:65534"
+    cgroup: host
+    environment:
+      SF_TARGETS: "${SF_TARGETS:-}"
+    volumes:
+      - ./monitoring/resources.py:/app/resources.py:ro
+      - /sys/fs/cgroup:/host-cgroup:ro
+    mem_limit: 64m
+    cpus: 0.15
+    pids_limit: 24
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+networks:
+  application:
+    external: true
+    name: "${APP_NETWORK:-secureflow-patched_default}"
+volumes:
+  data:
