@@ -1,0 +1,8 @@
+route:
+  receiver: lab
+  group_by: [alertname, container, job]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 4h
+receivers:
+  - name: lab

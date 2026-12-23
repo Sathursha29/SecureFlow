@@ -1,4 +1,5 @@
 global:
+  evaluation_interval: 15s
   scrape_interval: 15s
   scrape_timeout: 8s
 scrape_configs:
@@ -29,3 +30,9 @@ storage:
     retention:
       time: 24h
       size: 256MB
+rule_files:
+  - /etc/prometheus/alerts/rules.yml
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]

@@ -1,0 +1,9 @@
+# SecureFlow alerting lab
+
+Start the existing monitoring stack first. Run bash scripts/alerts.sh up as your regular Ubuntu user. This tests rules with promtool, validates configs, starts Alertmanager on localhost:9093 and recreates only Prometheus on localhost:9090. Expect a short scrape gap. Grafana and application containers stay running. Compose may list other monitoring services as orphans. Keep them.
+
+Inspect http://127.0.0.1:9090/alerts and http://127.0.0.1:9093. By default notifications stay local. Subsequent starts reuse the saved receiver. Use a dedicated bot created with @BotFather /newbot. Start its private chat. Run bash scripts/alerts.sh telegram and enter the token at the hidden prompt, then send the random code to the bot. Pairing uses getUpdates and enables external delivery of alert summaries and service/container names including any active alerts. Keep the token, pairing code and private configuration out of screenshots and Git. Files live under ~/.local/share/secureflow-alerts with owner-only access. Revoke exposed tokens via BotFather.
+
+Run bash scripts/alerts.sh test to inject an expiring test into Alertmanager. Confirm both messages in Telegram. The test bypasses Prometheus and leaves the app online. The check command validates rule health, registration, monitoring and HTTP smoke tests. It cannot prove delivery. Use local to disable Telegram and delete the stored token, or down before stopping Grafana and monitoring. Alertmanager silences and notification history are ephemeral.
+
+Probe failure must persist 30 seconds. Missing probe or exporter data triggers after one minute. Per-container warnings use a two-minute CPU rate above 0.40 cores or memory.current above 100 MiB sustained for two minutes. These lab thresholds are absolute. Adjust for each deployment. Sampling, evaluation and grouping add delay. A stopped VM or failed Prometheus requires independent external monitoring.
