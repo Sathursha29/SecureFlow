@@ -31,6 +31,9 @@ jobs:
       - name: Scan Git history for exposed secrets
         run: bash scripts/secret-scan.sh
 
+      - name: Scan Dockerfile for security misconfigurations
+        run: bash scripts/iac-scan.sh
+
       - name: Validate Compose and build the patched image
         run: |
           docker compose config -q
