@@ -1,0 +1,26 @@
+# Overlay on the existing secureflow-monitoring project.
+services:
+  grafana:
+    image: grafana/grafana:12.4.17
+    user: "${SF_UID:?Use scripts/grafana.sh}:${SF_GID:?Use scripts/grafana.sh}"
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/secureflow/overview.json
+    volumes:
+      - "${SF_STATE:?Use scripts/grafana.sh}/data:/var/lib/grafana"
+      - "${SF_STATE}/admin-password:/run/secrets/grafana_admin:ro"
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/secureflow:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 0.45
+    pids_limit: 150
