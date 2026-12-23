@@ -1,0 +1,18 @@
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.33.1
+    user: "${SF_UID:-65534}:${SF_GID:-65534}"
+    command:
+      - --config.file=/run/sf/alertmanager.yml
+      - --storage.path=/tmp/am
+      - --cluster.listen-address=
+    ports: ["127.0.0.1:9093:9093"]
+    volumes:
+      - "${SF_ALERT_DIR:-./monitoring/alerts}:/run/sf:ro"
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777,noexec,nosuid,nodev"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.20
+    pids_limit: 64

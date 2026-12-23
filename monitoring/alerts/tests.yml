@@ -1,0 +1,33 @@
+rule_files: [rules.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="secureflow"}'
+        values: '1 0 0 0 1'
+      - series: 'secureflow_container_cpu_seconds_total{job="resources",container="demo"}'
+        values: '0+7.5x24'
+      - series: 'secureflow_container_memory_bytes{job="resources",container="demo"}'
+        values: '110000000+0x24'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: SecureFlowDown
+        exp_alerts: []
+      - eval_time: 45s
+        alertname: SecureFlowDown
+        exp_alerts:
+          - exp_labels: {job: secureflow, severity: critical}
+            exp_annotations: {summary: SecureFlow HTTP or content probe failed}
+      - eval_time: 1m
+        alertname: SecureFlowDown
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: SecureFlowHighCPU
+        exp_alerts:
+          - exp_labels: {job: resources, container: demo, severity: warning}
+            exp_annotations: {summary: Container CPU above 0.40 cores}
+      - eval_time: 5m
+        alertname: SecureFlowHighMemory
+        exp_alerts:
+          - exp_labels: {job: resources, container: demo, severity: warning}
+            exp_annotations: {summary: Container memory above 100 MiB}

@@ -1,0 +1,33 @@
+groups:
+  - name: secureflow
+    rules:
+      - alert: SecureFlowDown
+        expr: probe_success{job="secureflow"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: SecureFlow HTTP or content probe failed
+      - alert: SecureFlowProbeMissing
+        expr: absent(probe_success{job="secureflow"}) or up{job="secureflow"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: SecureFlow probe data unavailable
+      - alert: SecureFlowMetricsMissing
+        expr: up{job=~"resources|blackbox"} == 0 or secureflow_container_read_ok{job="resources"} == 0 or absent(secureflow_container_read_ok{job="resources",container="secureflow-patched-hardened-1"})
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Exporter or container metrics unavailable
+      - alert: SecureFlowHighCPU
+        expr: rate(secureflow_container_cpu_seconds_total{job="resources"}[2m]) > 0.40
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Container CPU above 0.40 cores
+      - alert: SecureFlowHighMemory
+        expr: secureflow_container_memory_bytes{job="resources"} > 100 * 1024 * 1024
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Container memory above 100 MiB
