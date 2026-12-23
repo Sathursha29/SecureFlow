@@ -26,6 +26,10 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Scan Git history for exposed secrets
+        run: bash scripts/secret-scan.sh
 
       - name: Validate Compose and build the patched image
         run: |
@@ -143,4 +147,4 @@ jobs:
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$PUBLISH_REF"
-          echo "Published `$PUBLISH_REF`" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Published `%s`\n' "$PUBLISH_REF" >> "$GITHUB_STEP_SUMMARY"
